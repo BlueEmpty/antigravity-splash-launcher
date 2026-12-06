@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, screen } = require('electron');
+const { app, BrowserWindow, ipcMain, screen, dialog, shell } = require('electron');
 const { spawn, execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -62,6 +62,85 @@ function expandEnvVars(str) {
   return str.replace(/%([^%]+)%/g, (_, key) => process.env[key] || `%${key}%`);
 }
 
+function saveConfigPatch(patch) {
+  try {
+    let current = {};
+    if (fs.existsSync(CONFIG_PATH)) {
+      current = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
+    }
+    const merged = { ...DEFAULT_CONFIG, ...current, ...patch };
+    fs.writeFileSync(CONFIG_PATH, JSON.stringify(merged, null, 2) + '\n', 'utf8');
+  } catch (err) {
+    console.warn('[main] Failed to persist config.json:', err.message);
+  }
+}
+
+function findShortcutTarget(dir, maxDepth = 2) {
+  if (!dir || !fs.existsSync(dir) || maxDepth < 0) return '';
+  try {
+    const entries = fs.readdirSync(dir, { withFileTypes: true });
+    for (const ent of entries) {
+      const full = path.join(dir, ent.name);
+      if (ent.isFile() && /^antigravity.*\.lnk$/i.test(ent.name)) {
+        try {
+          const link = shell.readShortcutLink(full);
+          if (link && link.target && /antigravity\.exe$/i.test(link.target) && fs.existsSync(link.target)) {
+            return link.target;
+          }
+        } catch {}
+      }
+    }
+    if (maxDepth > 0) {
+      for (const ent of entries) {
+        if (ent.isDirectory()) {
+          const nested = findShortcutTarget(path.join(dir, ent.name), maxDepth - 1);
+          if (nested) return nested;
+        }
+      }
+    }
+  } catch {}
+  return '';
+}
+
+function autoDetectTargetExe() {
+  const programFiles = process.env.ProgramFiles || 'C:\\Program Files';
+  const programFilesX86 = process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)';
+  const publicDir = process.env.PUBLIC || 'C:\\Users\\Public';
+  const programData = process.env.ProgramData || 'C:\\ProgramData';
+
+  const candidates = [
+    path.join(LOCAL_APP_DATA, 'Programs', 'antigravity', 'Antigravity.exe'),
+    path.join(LOCAL_APP_DATA, 'Antigravity', 'Antigravity.exe'),
+    path.join(programFiles, 'Antigravity', 'Antigravity.exe'),
+    path.join(programFilesX86, 'Antigravity', 'Antigravity.exe'),
+    'D:\\Programs\\Antigravity\\Antigravity.exe',
+    'D:\\Antigravity\\Antigravity.exe'
+  ];
+  for (const p of candidates) {
+    if (p && fs.existsSync(p)) return p;
+  }
+
+  const shortcutDirs = [
+    path.join(os.homedir(), 'Desktop'),
+    'D:\\DeskTop',
+    path.join(publicDir, 'Desktop'),
+    path.join(ROAMING_APP_DATA, 'Microsoft', 'Windows', 'Start Menu', 'Programs'),
+    path.join(programData, 'Microsoft', 'Windows', 'Start Menu', 'Programs')
+  ];
+  for (const dir of shortcutDirs) {
+    const target = findShortcutTarget(dir, 2);
+    if (target) return target;
+  }
+
+  try {
+    const whereOut = execFileSync('where.exe', ['Antigravity.exe'], { encoding: 'utf8', windowsHide: true }).trim();
+    const first = whereOut.split(/\r?\n/).map((s) => s.trim()).find((s) => s && fs.existsSync(s));
+    if (first) return first;
+  } catch {}
+
+  return '';
+}
+
 function loadConfig() {
   try {
     if (fs.existsSync(CONFIG_PATH)) {
@@ -75,6 +154,13 @@ function loadConfig() {
     config = { ...DEFAULT_CONFIG };
   }
   config.targetExe = expandEnvVars(config.targetExe || '').trim() || DEFAULT_CONFIG.targetExe;
+  if (!fs.existsSync(config.targetExe)) {
+    const detected = autoDetectTargetExe();
+    if (detected) {
+      config.targetExe = detected;
+      saveConfigPatch({ targetExe: detected });
+    }
+  }
   config.windowStatePath = expandEnvVars(config.windowStatePath || '').trim() || DEFAULT_CONFIG.windowStatePath;
   config.introVolume = clamp(Number(config.introVolume), 0, 1, DEFAULT_CONFIG.introVolume);
   if (typeof config.userName !== 'string' || !config.userName.trim()) {
@@ -344,6 +430,22 @@ app.whenReady().then(() => {
   });
 
   ipcMain.on('splash:finished', () => {
+    if (!trackerState.processAlive && !targetSpawned && (!config.targetExe || !fs.existsSync(config.targetExe))) {
+      if (splashWin && !splashWin.isDestroyed()) {
+        splashWin.hide();
+      }
+      const picked = dialog.showOpenDialogSync({
+        title: '未找到 Antigravity.exe，请手动选择程序路径',
+        buttonLabel: '选择并启动',
+        filters: [{ name: 'Antigravity 主程序', extensions: ['exe'] }],
+        properties: ['openFile']
+      });
+      if (picked && picked[0] && fs.existsSync(picked[0])) {
+        config.targetExe = picked[0];
+        saveConfigPatch({ targetExe: picked[0] });
+        launchTargetExe();
+      }
+    }
     app.quit();
   });
 });

@@ -1,0 +1,10 @@
+{
+  "targetExe": "%LOCALAPPDATA%\\Programs\\antigravity\\Antigravity.exe",
+  "targetArgs": [
+    "--remote-debugging-port=0"
+  ],
+  "targetProcess": "Antigravity",
+  "windowStatePath": "%APPDATA%\\Antigravity\\window_state.json",
+  "userName": "Starfarer",
+  "introVolume": 0.5
+}

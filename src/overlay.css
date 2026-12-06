@@ -1,0 +1,285 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  font-family: "Segoe UI", "Inter", "Microsoft YaHei UI", sans-serif;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  opacity: 1;
+  transition:
+    opacity 1.25s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1.25s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 1.25s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform, filter;
+}
+
+body.windowed #stage {
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px rgba(185, 155, 255, 0.22);
+}
+
+body.maximized #stage {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+#stage.revealing {
+  opacity: 0;
+  transform: scale(1.035);
+  filter: blur(8px);
+}
+
+#stage.revealing-fast {
+  transition-duration: 0.34s;
+  opacity: 0;
+  transform: scale(1.015);
+  filter: blur(3px);
+}
+
+#stage.revealing .greeting-content {
+  opacity: 0;
+  transform: translateY(-12px) scale(1.04);
+  transition: opacity 0.85s ease, transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#revealVeil {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(226, 206, 255, 0.22) 0%,
+    rgba(160, 128, 255, 0.10) 55%,
+    rgba(10, 6, 24, 0) 100%
+  );
+}
+
+#stage.revealing #revealVeil {
+  animation: veilPulse 1.25s ease-out forwards;
+}
+
+@keyframes veilPulse {
+  0% { opacity: 0; }
+  28% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+#darkBg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: #04030a;
+  opacity: 1;
+  transition: opacity 0.6s ease;
+}
+
+#introVideo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  z-index: 2;
+  opacity: 0;
+  transition: filter 1.2s ease;
+  will-change: opacity, filter;
+}
+
+#introVideo.softening {
+  filter: blur(5px) brightness(0.78);
+}
+
+#introCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 3;
+  pointer-events: none;
+}
+
+#introCanvas.melting {
+  mix-blend-mode: screen;
+}
+
+.splash-ui {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#brandBadge {
+  top: 22px;
+  left: 26px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(235, 228, 255, 0.8);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+#brandBadge.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.star-svg-sm {
+  width: 14px;
+  height: 14px;
+  fill: #d7b8ff;
+  filter: drop-shadow(0 0 6px rgba(190, 140, 255, 0.9));
+}
+
+#subtitleBox {
+  left: 50%;
+  bottom: clamp(92px, 12.5vh, 148px);
+  width: min(90vw, 1120px);
+  transform: translateX(-50%) translateY(6px);
+  text-align: center;
+  opacity: 0;
+  padding: 8px 28px;
+}
+
+#subtitleBox.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+#subtitleText {
+  font-family: "Georgia", "Times New Roman", "Segoe UI", serif;
+  font-style: italic;
+  font-size: clamp(26px, 2.9vw, 40px);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.03em;
+  color: #f6f0ff;
+  text-shadow:
+    0 3px 20px rgba(8, 5, 24, 0.96),
+    0 0 28px rgba(183, 140, 255, 0.6);
+}
+
+.gemini-accent {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.14em;
+  font-family: "Segoe UI", "Inter", sans-serif;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 1.08em;
+  letter-spacing: 0.06em;
+  padding: 0 0.14em;
+  background: linear-gradient(120deg, #ffffff 0%, #e7ccff 35%, #b190ff 70%, #80e4ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 12px rgba(178, 132, 255, 0.95)) drop-shadow(0 2px 10px rgba(8, 5, 24, 0.9));
+  border-bottom: 1.5px solid rgba(196, 162, 255, 0.58);
+}
+
+.gemini-spark {
+  font-size: 0.72em;
+  color: #e8d4ff;
+  -webkit-text-fill-color: #e8d4ff;
+  filter: drop-shadow(0 0 8px rgba(206, 168, 255, 0.95));
+  transform: translateY(-0.1em);
+}
+
+#greetingLayer {
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.85s ease;
+}
+
+#greetingLayer.visible {
+  opacity: 1;
+}
+
+.greeting-backdrop {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 48%, rgba(16, 12, 34, 0.52) 0%, rgba(7, 5, 18, 0.74) 65%, rgba(4, 3, 10, 0.85) 100%);
+}
+
+.greeting-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  transform: translateY(10px) scale(0.97);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#greetingLayer.visible .greeting-content {
+  transform: translateY(0) scale(1);
+}
+
+.star-svg-lg {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 12px;
+  filter: drop-shadow(0 0 18px rgba(178, 134, 255, 0.95));
+  animation: starPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes starPulse {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 16px rgba(178, 134, 255, 0.85)); }
+  50% { transform: scale(1.1); filter: drop-shadow(0 0 28px rgba(226, 198, 255, 1)); }
+}
+
+.gemini-title {
+  font-size: clamp(32px, 3.6vw, 48px);
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  padding-left: 0.32em;
+  background: linear-gradient(135deg, #ffffff 0%, #dcd0ff 42%, #9a88ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 22px rgba(138, 108, 255, 0.65));
+  margin-bottom: 10px;
+}
+
+.greeting-line {
+  font-size: clamp(20px, 2vw, 28px);
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  color: rgba(246, 242, 255, 0.94);
+  text-shadow: 0 2px 18px rgba(8, 5, 22, 0.9);
+  margin-bottom: 10px;
+}
+
+.greeting-sub {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  padding-left: 0.34em;
+  color: rgba(206, 194, 245, 0.72);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
+}

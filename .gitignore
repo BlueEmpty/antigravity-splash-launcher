@@ -1,0 +1,8 @@
+node_modules/
+release/
+dist/
+*.zip
+config.json
+native/win-tracker.exe
+.DS_Store
+Thumbs.db

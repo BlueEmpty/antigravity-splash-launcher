@@ -1,0 +1,16 @@
+{
+  "name": "antigravity-splash-launcher",
+  "version": "1.0.0",
+  "description": "Non-invasive Windows startup splash animation and translucent looping overlay launcher for Antigravity Desktop.",
+  "main": "src/main.js",
+  "scripts": {
+    "prepare-assets": "node scripts/prepare-assets.mjs",
+    "generate-audio": "node scripts/generate-audio.mjs",
+    "start": "electron ."
+  },
+  "dependencies": {
+    "electron": "^35.0.0",
+    "ffmpeg-static": "^5.2.0",
+    "msedge-tts": "^2.0.3"
+  }
+}

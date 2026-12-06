@@ -62,11 +62,16 @@ function expandEnvVars(str) {
   return str.replace(/%([^%]+)%/g, (_, key) => process.env[key] || `%${key}%`);
 }
 
+function readJsonSafe(filePath) {
+  const raw = fs.readFileSync(filePath, 'utf8').replace(/^\uFEFF/, '');
+  return JSON.parse(raw);
+}
+
 function saveConfigPatch(patch) {
   try {
     let current = {};
     if (fs.existsSync(CONFIG_PATH)) {
-      current = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
+      current = readJsonSafe(CONFIG_PATH);
     }
     const merged = { ...DEFAULT_CONFIG, ...current, ...patch };
     fs.writeFileSync(CONFIG_PATH, JSON.stringify(merged, null, 2) + '\n', 'utf8');
@@ -144,7 +149,7 @@ function autoDetectTargetExe() {
 function loadConfig() {
   try {
     if (fs.existsSync(CONFIG_PATH)) {
-      const parsed = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
+      const parsed = readJsonSafe(CONFIG_PATH);
       config = { ...DEFAULT_CONFIG, ...parsed };
     } else {
       fs.writeFileSync(CONFIG_PATH, JSON.stringify(DEFAULT_CONFIG, null, 2), 'utf8');

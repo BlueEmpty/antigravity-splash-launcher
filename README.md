@@ -1,7 +1,11 @@
 # Antigravity Splash Launcher
 
 > Windows 桌面端 **Antigravity 启动开场动画启动器** —— 为 Antigravity 桌面端提供无边框、窗口尺寸自适应的四阶段星空开场动画与语音欢迎体验，播放结束后音画柔和溶出并无缝切入主界面。
-![Uploading gemini-anime-reference-20261206.png…]()
+
+<p align="center">
+  <img src="docs/preview.jpg" width="820" alt="Antigravity Splash Launcher Preview" />
+</p>
+
 ## 核心特性
 
 - **四阶段星空开场演绎**：

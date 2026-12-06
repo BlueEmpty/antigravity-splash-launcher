@@ -57,25 +57,30 @@ fs.copyFileSync(path.join(rootDir, 'config.example.json'), path.join(stageDir, '
 fs.copyFileSync(path.join(rootDir, 'launch.vbs'), path.join(stageDir, 'launch.vbs'));
 fs.copyFileSync(path.join(rootDir, 'README.md'), path.join(stageDir, 'README.md'));
 
+const psCmd = [
+  "$dir = (Get-Location).Path",
+  "$d = [Environment]::GetFolderPath('Desktop')",
+  "$lnk = Join-Path $d 'Antigravity (启动动画版).lnk'",
+  "$vbs = Join-Path $dir 'launch.vbs'",
+  "$ag = Join-Path $env:LOCALAPPDATA 'Programs\\antigravity\\Antigravity.exe'",
+  "$ico = if (Test-Path $ag) { $ag + ',0' } else { (Join-Path $dir 'AntigravitySplash.exe') + ',0' }",
+  "$q = [char]34",
+  "$ws = New-Object -ComObject WScript.Shell",
+  "$sc = $ws.CreateShortcut($lnk)",
+  "$sc.TargetPath = 'C:\\Windows\\System32\\wscript.exe'",
+  "$sc.Arguments = '//nologo ' + $q + $vbs + $q",
+  "$sc.WorkingDirectory = $dir",
+  "$sc.IconLocation = $ico",
+  "$sc.Description = '启动 Antigravity 并播放自定义星空开场动画'",
+  "$sc.Save()",
+  "Write-Host ('已成功在桌面创建快捷方式: ' + $lnk)"
+].join('; ');
+
 const installShortcutBat = [
   '@echo off',
   'chcp 65001 >nul',
   'cd /d "%~dp0"',
-  'powershell.exe -NoProfile -ExecutionPolicy Bypass -Command ^',
-  '  "$d = [Environment]::GetFolderPath(\'Desktop\'); ^',
-  '   $lnk = Join-Path $d \'Antigravity (启动动画版).lnk\'; ^',
-  '   $vbs = Join-Path \'%~dp0\' \'launch.vbs\'; ^',
-  '   $ag = Join-Path $env:LOCALAPPDATA \'Programs\\antigravity\\Antigravity.exe\'; ^',
-  '   $ico = if (Test-Path $ag) { $ag + \',0\' } else { (Join-Path \'%~dp0\' \'AntigravitySplash.exe\') + \',0\' }; ^',
-  '   $ws = New-Object -ComObject WScript.Shell; ^',
-  '   $sc = $ws.CreateShortcut($lnk); ^',
-  '   $sc.TargetPath = \'C:\\Windows\\System32\\wscript.exe\'; ^',
-  '   $sc.Arguments = \'//nologo \"\' + $vbs + \'\"\'; ^',
-  '   $sc.WorkingDirectory = \'%~dp0\'.TrimEnd(\'\\\'); ^',
-  '   $sc.IconLocation = $ico; ^',
-  '   $sc.Description = \'启动 Antigravity 并播放自定义星空开场动画\'; ^',
-  '   $sc.Save(); ^',
-  '   Write-Host \'已成功在桌面创建快捷方式：\' $lnk"',
+  `powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "${psCmd}"`,
   'pause',
   ''
 ].join('\r\n');

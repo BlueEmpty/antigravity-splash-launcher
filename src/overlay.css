@@ -27,8 +27,8 @@ body {
 }
 
 body.windowed #stage {
-  border-radius: 10px;
-  box-shadow: inset 0 0 0 1px rgba(185, 155, 255, 0.22);
+  border-radius: 8px;
+  box-shadow: none;
 }
 
 body.maximized #stage {

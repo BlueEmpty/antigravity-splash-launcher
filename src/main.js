@@ -182,6 +182,19 @@ function rectsIntersect(a, b) {
   return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
 }
 
+function expandWindowedBounds(rect) {
+  return {
+    x: rect.x - 2,
+    y: rect.y - 2,
+    width: rect.width + 4,
+    height: rect.height + 4
+  };
+}
+
+function hasExistingTargetWindow() {
+  return Boolean(trackerState.found || trackerState.minimized);
+}
+
 function resolveInitialWindowGeometry() {
   // 1) Warm start: check live Antigravity window rect first
   try {
@@ -198,7 +211,8 @@ function resolveInitialWindowGeometry() {
           width: foundState.w,
           height: foundState.h
         });
-        return { bounds: dipRect, isMaximized: Boolean(foundState.maximized) };
+        const isMaximized = Boolean(foundState.maximized);
+        return { bounds: isMaximized ? dipRect : expandWindowedBounds(dipRect), isMaximized };
       }
     }
   } catch (err) {
@@ -235,7 +249,7 @@ function resolveInitialWindowGeometry() {
         const displays = screen.getAllDisplays();
         const visibleOnAny = displays.some((d) => rectsIntersect(savedRect, d.workArea));
         if (visibleOnAny) {
-          return { bounds: savedRect, isMaximized: false };
+          return { bounds: expandWindowedBounds(savedRect), isMaximized: false };
         }
       }
     }
@@ -358,7 +372,7 @@ function createSplashWindow() {
 
   // Cold start: launch Antigravity almost immediately behind the splash so it finishes loading in parallel
   spawnTimer = setTimeout(() => {
-    if (!trackerState.processAlive && !targetSpawned) {
+    if (!hasExistingTargetWindow() && !targetSpawned) {
       launchTargetExe();
     }
   }, 400);
@@ -425,7 +439,7 @@ app.whenReady().then(() => {
       clearTimeout(spawnTimer);
       spawnTimer = null;
     }
-    if (!trackerState.processAlive && !targetSpawned) {
+    if (!hasExistingTargetWindow() && !targetSpawned) {
       launchTargetExe();
     }
     if (splashWin && !splashWin.isDestroyed()) {
@@ -435,7 +449,7 @@ app.whenReady().then(() => {
   });
 
   ipcMain.on('splash:finished', () => {
-    if (!trackerState.processAlive && !targetSpawned && (!config.targetExe || !fs.existsSync(config.targetExe))) {
+    if (!hasExistingTargetWindow() && !targetSpawned && (!config.targetExe || !fs.existsSync(config.targetExe))) {
       if (splashWin && !splashWin.isDestroyed()) {
         splashWin.hide();
       }

@@ -334,9 +334,13 @@ namespace AntigravitySplashLauncher
                         RECT finalRect;
                         if (GetAccurateRect(targetToFront, out finalRect) && (finalRect.Right - finalRect.Left) >= 350)
                         {
-                            int rw = finalRect.Right - finalRect.Left;
-                            int rh = finalRect.Bottom - finalRect.Top;
-                            SetWindowPos(splashHwnd, HWND_TOPMOST, finalRect.Left, finalRect.Top, rw, rh, SWP_NOACTIVATE | SWP_SHOWWINDOW);
+                            bool isMaxReveal = IsZoomed(targetToFront);
+                            int pad = isMaxReveal ? 0 : 2;
+                            int rx = finalRect.Left - pad;
+                            int ry = finalRect.Top - pad;
+                            int rw = (finalRect.Right - finalRect.Left) + (pad * 2);
+                            int rh = (finalRect.Bottom - finalRect.Top) + (pad * 2);
+                            SetWindowPos(splashHwnd, HWND_TOPMOST, rx, ry, rw, rh, SWP_NOACTIVATE | SWP_SHOWWINDOW);
                             bestHwnd = targetToFront;
                             bestRect = finalRect;
                         }
@@ -369,13 +373,18 @@ namespace AntigravitySplashLauncher
 
                 if (_syncOn && found && !minimized)
                 {
-                    if ((x != lastX) || (y != lastY) || (w != lastW) || (h != lastH))
+                    int pad = maximized ? 0 : 2;
+                    int sx = x - pad;
+                    int sy = y - pad;
+                    int sw = w + (pad * 2);
+                    int sh = h + (pad * 2);
+                    if ((sx != lastX) || (sy != lastY) || (sw != lastW) || (sh != lastH))
                     {
-                        SetWindowPos(splashHwnd, HWND_TOPMOST, x, y, w, h, SWP_NOACTIVATE | SWP_SHOWWINDOW | SWP_ASYNCWINDOWPOS);
-                        lastX = x;
-                        lastY = y;
-                        lastW = w;
-                        lastH = h;
+                        SetWindowPos(splashHwnd, HWND_TOPMOST, sx, sy, sw, sh, SWP_NOACTIVATE | SWP_SHOWWINDOW | SWP_ASYNCWINDOWPOS);
+                        lastX = sx;
+                        lastY = sy;
+                        lastW = sw;
+                        lastH = sh;
                     }
                 }
 
